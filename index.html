@@ -3,50 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Проекты с ИИ</title>
+<title>Проекты: какие проблемы решаю</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--night:#1e1230;--soft:#5f5470;--tint:#f4f0f8;--violet:#6a3fc4}
+:root{color-scheme:light;--ink:#22303f;--soft:#566575;--tint:#f3f6f9;--deep:#2d6594;--line:#d9e2ea}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color:var(--night);font:17px/1.55 Onest,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-header,section{padding:clamp(32px,5vw,64px) max(16px,calc((100vw - 1100px)/2))}
-header{background:var(--night);color:#fff}header p{color:#d9cfe8}
+body{margin:0;color:var(--ink);font:17px/1.55 Onest,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header,section{padding:clamp(36px,5vw,68px) max(16px,calc((100vw - 1040px)/2))}
+header{background:#e7eff7}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(31px,5vw,50px);line-height:1.08;font-weight:800;letter-spacing:-.02em;max-width:20ch}
-h2{font-size:clamp(25px,3.4vw,36px);line-height:1.15;font-weight:800;max-width:26ch}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.12;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3.2vw,34px);line-height:1.18;font-weight:800;max-width:28ch;text-wrap:balance}
 h3{font-size:20px;line-height:1.3}
 p{max-width:64ch;margin-top:12px}
 section:nth-of-type(even){background:var(--tint)}
-figure{margin:0}img,video{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid #ddd6e6}
-.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 44px;margin-top:40px;align-items:start}
-.step.tall{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.tall img,video{width:min(100%,320px)}
-.step p{font-size:16px;color:var(--soft)}
-small{font-size:14px;color:var(--soft)}
-:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
-@media(max-width:760px){.step,.step.tall{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}img,video{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+figcaption{font-size:15px;color:var(--soft);margin-top:8px}
+.step{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px 44px;margin-top:44px;align-items:start}
+.tall img,video{width:min(100%,300px)}
+.step p{font-size:16px}.step p+p{color:var(--soft)}
+.chain{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.chain li{background:#fff;border:1px solid var(--line);border-top:4px solid #3f7fb5;border-radius:6px;padding:12px;font-size:15px;line-height:1.35}
+.chain b{display:block;margin-bottom:4px}
+a{color:var(--deep);font-weight:700}
+:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+@media(max-width:860px){.step{grid-template-columns:minmax(0,1fr)}.chain{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Проекты, которые я сделал с ИИ</h1>
-  <p>Можно смотреть прямо здесь, ничего не устанавливая. В учёте показаны вымышленные данные, название убрано по просьбе владельцев.</p>
+  <h1>Какие проблемы я решаю</h1>
+  <p>Всё можно посмотреть прямо здесь, ничего не устанавливая. Данные вымышленные, названия компаний не указаны.</p>
 </header>
 <section>
-  <h2>Учёт для сети магазинов напольных покрытий</h2>
-  <p>Сотрудники вели склад в Excel с макросами, и на слабых компьютерах он тормозил. Я разобрался, что им мешает, и перевёл их на веб-программу. Она работает до сих пор и обновляется. Python, Flask, SQLite, Linux-сервер, код писал с Claude Code.</p>
-  <div class="step tall"><div><h3>Остаток виден с телефона</h3><p>Любой сотрудник открывает список и видит, какие рулоны есть в магазине и на складе, их ширину и длину.</p></div><figure><img src="telefon.jpg" alt="Список остатков на экране телефона"></figure></div>
-  <div class="step"><div><h3>Продажа сразу попадает в журнал</h3><p>Программа считает площадь, сумму, долг покупателя и прибыль. Красным отмечены продажи с долгом.</p></div><figure><img src="prodazhi.jpg" alt="Журнал расхода со склада"></figure></div>
-  <div class="step"><div><h3>Файл Excel сверяется с учётом</h3><p>Перед загрузкой видно, что совпало, где разошлась длина и чего не хватает. Человек сам отмечает, какие изменения применить.</p></div><figure><img src="sverka.jpg" alt="Сверка остатка из файла Excel"></figure></div>
-  <div class="step"><div><h3>Отчёт собирается сам</h3><p>Остаток, приход, расход, прибыль и долги покупателей за выбранный период.</p></div><figure><img src="otchet.jpg" alt="Отчёт по складу"></figure></div>
+  <h2>Склад и магазины вели учёт в Excel, и он стал зависать</h2>
+  <p>Магазины и склады напольных покрытий. Я перевёл нужные функции из Excel в веб-приложение. Им пользуются до сих пор, оно обновляется.</p>
+  <div class="step"><div><h3>Макросы работали слишком долго</h3><p>Приход, расход и поиск остатка по артикулу запускались одной кнопкой. Это было удобно, но со временем компьютеры начали зависать.</p><p>Удобный ввод таблицей остался, но теперь это веб-страница. Продажа сразу попадает в журнал.</p></div>
+    <div><figure><img src="excel.jpg" alt="Таблица ввода в Excel с кнопками прихода, перемещения и продажи"><figcaption>Было: окно ввода в Excel, перерисовано с вымышленными данными</figcaption></figure>
+    <figure style="margin-top:24px"><img src="prodazhi.jpg" alt="Журнал продаж в веб-приложении"><figcaption>Стало: журнал продаж в веб-приложении</figcaption></figure></div></div>
+  <div class="step tall"><div><h3>Продавец не знал, что товар уже продан</h3><p>Продавцов пятеро, а учёт ведёт один кассир. Если один продал рулон, другой мог об этом не знать.</p><p>Теперь каждый смотрит остаток с телефона.</p><h3 style="margin-top:32px">На складе пропадает интернет</h3><p>Остатки обновляются при каждом входе и сохраняются в телефоне.</p><p>Без связи список и поиск продолжают работать.</p></div><figure><img src="telefon.jpg" alt="Список остатков на экране телефона"></figure></div>
+  <div class="step"><div><h3>Часть складов ведёт только простой Excel</h3><p>В нём одни остатки, без прихода и расхода. Переучивать эти склады не пришлось.</p><p>Они отправляют файл Telegram-боту, и остатки обновляются для сотрудников. В самой программе файл можно сначала сверить с учётом.</p></div><figure><img src="sverka.jpg" alt="Сверка остатка из файла Excel"><figcaption>Сверка файла с учётом</figcaption></figure></div>
 </section>
 <section>
-  <h2>Интерактивный отчёт для онлайн-школы</h2>
-  <p>Клиенты оставляют заявки вечером, а ответ получают утром. Отчёт считает, сколько менеджеров нужно, чтобы отвечать в тот же вечер. Тестовое задание на вымышленных данных. HTML, CSS и JavaScript. <a href="novaskill/">Открыть отчёт</a></p>
+  <h2>Вся компания работает в Excel: от заявки до отгрузки и оплаты</h2>
+  <p>Здесь всё сложнее, чем склад и магазины: заявки, согласование, логистика, калькуляторы, аналитика. Я переношу это в одну веб-программу по частям. Проект ещё в разработке.</p>
+  <ol class="chain" aria-label="Путь заявки в программе">
+    <li><b>Новая</b>клиент или сотрудник создаёт заявку</li><li><b>У продаж</b>менеджер принимает её</li><li><b>На подтверждении</b>согласуют объём</li><li><b>Утверждена</b>можно готовить</li><li><b>На складе</b>готовят отгрузку</li><li><b>Отгружена</b>товар уехал</li><li><b>Оплачена</b>заявка закрыта</li>
+  </ol>
+  <p><b>Что тормозит:</b> не хватает информации от компании. Например, как следить за машинами и какой шаблон заявки нужен. Объём большой, поэтому растёт и риск ошибок.</p>
 </section>
 <section>
-  <h2>Генератор вертикальных роликов</h2>
-  <div class="step tall"><div><p>На входе текст сценария, на выходе готовое видео 1080×1920 с русской озвучкой и субтитрами. Подходит для Shorts и Reels. Новый канал добавляется одним файлом с голосом и цветами.</p><p>Платный видеогенератор не нужен: кадры рисует код. Публикация пока вручную.</p></div><figure><video src="rolik.mp4" poster="rolik.jpg" controls playsinline preload="metadata"></video></figure></div>
+  <h2>Клиент онлайн-школы пишет вечером, а ответ получает утром</h2>
+  <p>Отчёт считает, сколько менеджеров нужно, чтобы отвечать в тот же вечер. Тестовое задание на вымышленных данных.</p>
+  <p><a href="novaskill/">Открыть интерактивный отчёт</a></p>
+</section>
+<section>
+  <h2>Генерировать видео оказалось дорого</h2>
+  <div class="step tall" style="margin-top:20px"><div><p>Раньше ролики делал платный видеогенератор. Теперь кадры рисует код: на входе текст сценария, на выходе готовое видео с русской озвучкой и субтитрами.</p><p>Готов пробный ролик, публикация пока вручную.</p></div><figure><video src="rolik.mp4" poster="rolik.jpg" controls playsinline preload="metadata"></video></figure></div>
 </section>
 </body>
 </html>
