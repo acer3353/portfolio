@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проекты с ИИ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--night:#1e1230;--soft:#5f5470;--tint:#f4f0f8;--violet:#6a3fc4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--night);font:17px/1.55 Onest,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header,section{padding:clamp(32px,5vw,64px) max(16px,calc((100vw - 1100px)/2))}
+header{background:var(--night);color:#fff}header p{color:#d9cfe8}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(31px,5vw,50px);line-height:1.08;font-weight:800;letter-spacing:-.02em;max-width:20ch}
+h2{font-size:clamp(25px,3.4vw,36px);line-height:1.15;font-weight:800;max-width:26ch}
+h3{font-size:20px;line-height:1.3}
+p{max-width:64ch;margin-top:12px}
+section:nth-of-type(even){background:var(--tint)}
+figure{margin:0}img,video{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid #ddd6e6}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 44px;margin-top:40px;align-items:start}
+.step.tall{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.tall img,video{width:min(100%,320px)}
+.step p{font-size:16px;color:var(--soft)}
+small{font-size:14px;color:var(--soft)}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+@media(max-width:760px){.step,.step.tall{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Проекты, которые я сделал с ИИ</h1>
+  <p>Можно смотреть прямо здесь, ничего не устанавливая. В учёте показаны вымышленные данные, название убрано по просьбе владельцев.</p>
+</header>
+<section>
+  <h2>Учёт для сети магазинов напольных покрытий</h2>
+  <p>Сотрудники вели склад в Excel с макросами, и на слабых компьютерах он тормозил. Я разобрался, что им мешает, и перевёл их на веб-программу. Она работает до сих пор и обновляется. Python, Flask, SQLite, Linux-сервер, код писал с Claude Code.</p>
+  <div class="step tall"><div><h3>Остаток виден с телефона</h3><p>Любой сотрудник открывает список и видит, какие рулоны есть в магазине и на складе, их ширину и длину.</p></div><figure><img src="telefon.jpg" alt="Список остатков на экране телефона"></figure></div>
+  <div class="step"><div><h3>Продажа сразу попадает в журнал</h3><p>Программа считает площадь, сумму, долг покупателя и прибыль. Красным отмечены продажи с долгом.</p></div><figure><img src="prodazhi.jpg" alt="Журнал расхода со склада"></figure></div>
+  <div class="step"><div><h3>Файл Excel сверяется с учётом</h3><p>Перед загрузкой видно, что совпало, где разошлась длина и чего не хватает. Человек сам отмечает, какие изменения применить.</p></div><figure><img src="sverka.jpg" alt="Сверка остатка из файла Excel"></figure></div>
+  <div class="step"><div><h3>Отчёт собирается сам</h3><p>Остаток, приход, расход, прибыль и долги покупателей за выбранный период.</p></div><figure><img src="otchet.jpg" alt="Отчёт по складу"></figure></div>
+</section>
+<section>
+  <h2>Интерактивный отчёт для онлайн-школы</h2>
+  <p>Клиенты оставляют заявки вечером, а ответ получают утром. Отчёт считает, сколько менеджеров нужно, чтобы отвечать в тот же вечер. Тестовое задание на вымышленных данных. HTML, CSS и JavaScript. <a href="novaskill/">Открыть отчёт</a></p>
+</section>
+<section>
+  <h2>Генератор вертикальных роликов</h2>
+  <div class="step tall"><div><p>На входе текст сценария, на выходе готовое видео 1080×1920 с русской озвучкой и субтитрами. Подходит для Shorts и Reels. Новый канал добавляется одним файлом с голосом и цветами.</p><p>Платный видеогенератор не нужен: кадры рисует код. Публикация пока вручную.</p></div><figure><video src="rolik.mp4" poster="rolik.jpg" controls playsinline preload="metadata"></video></figure></div>
+</section>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaSkill: стратегия обработки заявок</title>
+<meta name="description" content="Клиент оставляет заявку вечером, а ответ получает утром. Как отвечать в тот же вечер.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#22303f;--soft:#566575;--line:#d9e2ea;--mist:#f3f6f9;--sky:#e7eff7;--blue:#3f7fb5;--deep:#2d6594;--pale:#c6d9ea;--peach:#e0763c;--peachpale:#f6d5c3;--night:#2a3948}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Onest,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header,section,footer{padding:clamp(44px,6vw,76px) max(16px,calc((100vw - 960px)/2))}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(28px,4.8vw,50px);line-height:1.15;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(25px,3.2vw,34px);line-height:1.18;font-weight:800;letter-spacing:-.01em;max-width:26ch;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+.sky{background:var(--sky)}.mist{background:var(--mist)}
+.night{background:var(--night);color:#fff}
+.lead{margin-top:18px;font-size:clamp(17px,1.9vw,20px);max-width:54ch}
+.sub{margin-top:10px;color:var(--soft);max-width:58ch}
+.cta{margin-top:26px;padding:12px 24px;border-radius:10px;background:var(--deep);color:#fff;font-weight:700}
+.cta:hover{background:#24547d}
+h1 em{display:block;width:fit-content;font-style:normal;color:#b04a1a;border-bottom:5px solid #f0a37a;padding-bottom:4px;white-space:nowrap}
+.wait{display:flex;align-items:center;gap:16px;margin-top:34px;max-width:760px}
+.wait p{line-height:1.35;font-size:16px;color:var(--soft)}.wait b{display:block;font-size:26px;font-weight:800;line-height:1.2;color:var(--ink)}
+.wait .gap{flex:1;text-align:center;background:var(--peachpale);border-radius:8px;padding:12px 8px}.wait .gap b{font-size:20px;color:#7d3410}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:30px;max-width:760px}
+.facts div,.nums div,.out div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.facts dd,.nums dd,.out dd{font-weight:800;line-height:1.15;font-size:30px}
+dt{color:var(--soft);font-size:16px;line-height:1.4;margin-top:4px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:18px 28px;flex-wrap:wrap}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--mist);gap:2px}
+.mist .seg{background:#e2e9f0}
+.seg button{padding:4px 16px;border-radius:9px;font-size:16px;font-weight:500;line-height:1.2}
+.seg button[aria-pressed=true]{background:#fff;color:var(--deep);font-weight:700;box-shadow:0 1px 3px #22303f33}
+.stat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,64px);margin-top:36px;align-items:center}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 22px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.charts h3{font-size:16px;font-weight:700;margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;text-align:center;height:176px;font-size:15px;color:var(--soft)}
+.cols b{display:block;font-weight:500}
+.cols i{display:block;border-radius:4px 4px 0 0;margin:4px auto;max-width:44px}
+.cols .on{color:var(--ink)}.cols .on b{font-weight:800}
+.fun{margin-top:30px;max-width:760px}
+.row{display:grid;grid-template-columns:230px minmax(0,1fr) 40px;gap:4px 16px;align-items:center;padding:9px 0}
+.row span{line-height:1.3;font-size:16px}
+.row div{height:20px;border-radius:4px;background:#e4eaf0}
+.row i{display:block;height:100%;border-radius:4px;transition:width .3s}
+.row b{text-align:right;font-weight:800;font-size:19px}
+.note{margin-top:16px}
+.calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(30px,5vw,64px);margin-top:30px;align-items:start}
+label{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;font-weight:700;gap:12px}
+output{font-size:30px;font-weight:800;line-height:1;color:var(--deep)}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:0;cursor:pointer}
+.hint{color:var(--soft);font-size:16px}
+.res{background:var(--mist);border-radius:16px;padding:clamp(20px,3vw,30px)}
+.state{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:22px}
+.state b{padding:5px 14px;border-radius:99px;font-size:17px}
+.good{background:#d6ebdf;color:#1f5c3f}.bad{background:#f9d9d3;color:#8c2f22}.spare{background:#f7e7c1;color:#684a06}
+.bar{height:20px;border-radius:4px;background:#d5dee7;margin:10px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.big{font-size:19px}.big b{font-weight:800}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.out dd{font-size:26px}
+.ai{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:0}
+.ai dd s{color:var(--soft);font-weight:500;font-size:20px;margin-right:8px}
+.who{margin:22px 0 0;padding:0;list-style:none}.who li{margin-top:10px}
+.plan{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.plan b{display:block;font-size:20px;line-height:1.3;margin-bottom:8px;color:#fff}
+.plan li{color:#d7e0e8;border-top:3px solid #f0a37a;padding-top:16px}
+.goal{margin-top:34px;font-size:19px;font-weight:700}
+footer{padding-block:24px}
+summary{cursor:pointer;font-weight:700;min-height:44px;padding-block:8px}
+details li{margin-top:8px;max-width:72ch}details{font-size:16px}
+@media(max-width:760px){
+ .stat,.calc,.plan{grid-template-columns:minmax(0,1fr)}
+ .facts{gap:18px}.wait{gap:10px}.wait b{font-size:21px}.wait .gap b{font-size:16px}.wait p{font-size:14px}
+ .seg{display:flex;width:100%}.seg button{flex:1;padding:4px 6px}
+ .row{grid-template-columns:minmax(0,1fr) 40px}.row div{grid-column:1/-1;grid-row:2;height:14px}
+ .charts{gap:16px}.ai{gap:12px}.ai dd s{display:block;margin:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="sky">
+  <h1>Клиент загорелся вечером, а <em>ответ получает утром</em></h1>
+  <p class="lead">После вебинара он рассказывает семье и друзьям, какой курс нашёл, и оставляет заявку. К утру желание уже остыло.</p>
+  <div class="wait" role="img" aria-label="Пример: заявка в 21:00, первый ответ в 5:40, ожидание 8 часов 40 минут">
+    <p><b>21:00</b>оставил заявку</p><p class="gap"><b>8 ч 40 мин ожидания</b></p><p><b>5:40</b>первый ответ</p>
+  </div>
+  <dl class="facts">
+    <div><dt>заявок приходит вечером, с 18:30 до 22:30</dt><dd>64 из 100</dd></div>
+    <div><dt>получают ответ за 15 минут</dt><dd>6 из 100</dd></div>
+  </dl>
+  <p class="lead"><b>Что предлагаем:</b> успеть как можно больше за первые 4 часа, остальное закончить на следующий день.</p>
+  <button class="cta" id="show" type="button">Показать рекомендацию</button>
+</header>
+
+<section>
+  <div class="head"><h2>За лето заявок стало почти вдвое больше</h2><div class="seg" id="period" role="group" aria-label="Месяц"></div></div>
+  <div class="stat">
+    <dl class="nums" id="nums" aria-live="polite"></dl>
+    <div class="charts" id="charts"></div>
+  </div>
+</section>
+
+<section class="mist">
+  <div class="head"><h2 id="funT"></h2><div class="seg" id="funnel" role="group" aria-label="Кто обратился"></div></div>
+  <div class="fun" id="fun" aria-live="polite"></div>
+  <p class="note" id="loss"></p>
+</section>
+
+<section>
+  <h2>Наш сценарий: сколько людей нужно</h2>
+  <p class="sub">В обычный день выходят 7 своих. На живой вебинар все 10 и ещё 13 от подрядчика на 4 часа.</p>
+  <div class="calc">
+    <div>
+      <div class="seg" id="flow" role="group" aria-label="Какой день"></div>
+      <label for="n">Своих менеджеров в смене <output id="out" for="n"></output></label>
+      <input type="range" id="n" min="3" max="20" step="1">
+      <p class="hint" id="staff"></p>
+      <label for="c">Подрядчик на 4 часа вечером <output id="outc" for="c"></output></label>
+      <input type="range" id="c" min="0" max="40" step="1">
+    </div>
+    <div class="res" id="res" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="mist">
+  <h2>Если часть переписки возьмёт ИИ</h2>
+  <p class="sub">Он отвечает сразу, даже ночью. Людей на те же заявки нужно меньше.</p>
+  <div class="calc">
+    <div>
+      <label for="k" style="margin-top:0">ИИ берёт на себя <output id="outk" for="k"></output></label>
+      <input type="range" id="k" min="0" max="60" step="10" value="30">
+      <ul class="who">
+        <li><b>ИИ:</b> первый ответ, ссылка, цена, расписание, простые вопросы.</li>
+        <li><b>Человек:</b> горячие заявки, сомнения, оплата.</li>
+        <li><b>Сначала проверка:</b> две недели на части заявок. Какую долю он возьмёт на деле, пока неизвестно.</li>
+      </ul>
+    </div>
+    <div class="res" style="background:#fff" aria-live="polite"><dl class="out ai" id="ai" style="border:0;padding:0"></dl></div>
+  </div>
+</section>
+
+<section class="night" id="plan" tabindex="-1">
+  <h2>Рекомендация</h2>
+  <ol class="plan">
+    <li><b>1. Договориться с подрядчиком</b>13 человек на 4 часа в вечер вебинара и на следующий. В договоре: ответ за 15 минут и замена заболевших.</li>
+    <li><b>2. Нанять 10 своих</b>График 5/2, выходные в разные дни. Каждый день выходят 7, на вебинар все 10.</li>
+    <li><b>3. Обучить</b>Курс, частые вопросы, готовые ответы, кому отвечать первым. Пока свои учатся, обычные дни ведёт подрядчик.</li>
+  </ol>
+  <p class="goal">Цель: вечером первый ответ за 15 минут. Рядом проверяем ИИ.</p>
+</section>
+
+<footer>
+  <details>
+    <summary>Как посчитали и что ещё надо проверить</summary>
+    <ul>
+      <li><b>7 в смене, 10 в штате.</b> 48 часов работы в день ÷ 7 полезных часов = 7 человек. 7 × 7 дней ÷ 5 смен = 10. С запасом 15 % на отпуска и болезни было бы 12.</li>
+      <li><b>Пример с 21:00.</b> 8 ч 40 мин это медиана: половина клиентов ждёт меньше, половина больше.</li>
+      <li><b>16 минут на заявку.</b> 48 часов ÷ 176 тёплых заявок в августе. Считаем, что 48 часов относятся к августу.</li>
+      <li><b>Вечер.</b> Допускаем, что своя смена длится 8 часов: 4 вечером и 4 днём. За 4 часа человек даёт 3,5 полезных.</li>
+      <li><b>13 от подрядчика.</b> 420 заявок это 115 часов. Свои дают 70, остальное закрывают 13 человек. Если придёт максимум, 690 заявок, понадобится 34.</li>
+      <li><b>64 % вечером</b> взяты и для обычного дня, и для вебинара. На вебинаре доля может быть другой.</li>
+      <li><b>Покупки в день.</b> Заявки месяца умножены на среднюю за лето долю оплат: 7 % у тёплых и 43 % у горячих.</li>
+      <li><b>Статус смены.</b> Загрузка больше 100 % это дефицит, 85–100 % баланс, меньше 85 % резерв.</li>
+      <li><b>Подрядчик сейчас.</b> 12 в штате, 9,2 в средней смене по 6,2 часа. Выходит 57 часов в день при нужных 48. Если на деле нужны все 57, своих понадобится 9 в смене и 13 в штате.</li>
+      <li><b>Узнать до найма.</b> Сколько стоят подрядчик, свои люди и ИИ, за что мы платим подрядчику и сколько людей у него в каждый час.</li>
+    </ul>
+  </details>
+</footer>
+
+<script>
+{
+const M=[{k:'Июнь',warm:92,hot:9},{k:'Июль',warm:127,hot:14},{k:'Август',warm:176,hot:18}];
+const HOURS=48,BASE=176,USEFUL=7,HALF=3.5,LAUNCH=420,EVE=.64,PER=HOURS/BASE;
+const F={warm:{n:'Тёплые',v:[100,64,18,7],t:'Из 100 тёплых заявок платят 7',c:'--blue'},hot:{n:'Горячие',v:[100,82,61,43],t:'Из 100 горячих заявок платят 43',c:'--peach'}};
+const STEPS=['Обратились','Начали диалог','Оформили заказ или внесли деньги','Полностью оплатили за 14 дней'];
+const LOSS=['не начали диалог','поговорили, но не оформили заказ','оформили, но не оплатили полностью'];
+const $=id=>document.getElementById(id);
+const f=(x,d=0)=>x.toLocaleString('ru-RU',{maximumFractionDigits:d});
+const pl=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
+const s={m:2,fun:'warm',flow:'day',n:7,c:0,k:30};
+function seg(id,items,cur,set){
+  const box=$(id);
+  if(!box.children.length){
+    box.innerHTML=items.map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('');
+    box.onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.v);draw()}};
+  }
+  for(const b of box.children)b.setAttribute('aria-pressed',b.dataset.v===String(cur));
+}
+const dl=a=>a.map(([v,t])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('');
+function calc(){
+  const live=s.flow==='live',N=live?LAUNCH:BASE,E=Math.round(N*EVE);
+  const w=N*PER,cap=s.n*USEFUL+s.c*HALF,pc=w/cap*100,unit=live?HALF:USEFUL;
+  const gap=pc>100?Math.ceil((w-cap)/unit):Math.floor((cap-w)/unit),eve=live?' на вечер':'';
+  const [t,c,d]=pc>100?['Дефицит','bad',`Не хватает ${gap} ${pl(gap,'человека','человек','человек')}${eve}`]:pc>=85?['Баланс','good','Людей хватает']:['Резерв','spare',gap>0?`Лишние ${gap} ${pl(gap,'человек','человека','человек')}${eve}`:'Есть небольшой запас'];
+  const can=Math.min(N,Math.round((s.n+s.c)*HALF/PER)),done=Math.min(E,can),extra=can-done,rest=N-can;
+  const left=Math.min(rest,Math.max(0,Math.ceil((w-cap)/PER))),hrs=(rest-left)*PER/(s.n*USEFUL/8);
+  $('out').textContent=s.n;$('n').value=s.n;$('outc').textContent=s.c;$('c').value=s.c;
+  $('staff').textContent=live?'Выходит весь штат, выходные переносим.':`Для этого в штате нужно ${Math.ceil(s.n*7/5)}: график 5/2, выходные в разные дни.`;
+  $('res').innerHTML=`<p class="state"><b class="${c}">${t}</b><span>${d}. Загрузка ${f(pc)} %</span></p>
+  <p>Вечером придёт <b>${E}</b> из ${N} заявок, это 64 %</p>
+  <div class="bar"><i style="width:${done/E*100}%"></i></div>
+  <p class="big">За 4 часа ответят <b>${done}</b> из ${E}, это <b>${f(done/E*100)} %</b></p>${extra?`<p class="hint">и ещё ${extra} дневных</p>`:''}
+  <dl class="out">${dl([[rest-left,rest-left?`остальные, закончат днём за ${f(hrs,1)} ч`:'остальных нет'],[left,'не успеют']])}</dl>`;
+}
+function ai(){
+  const q=k=>{const a=Math.ceil(HOURS*(1-k)/USEFUL),b=Math.ceil(a*7/5);return[a,b,Math.max(0,Math.ceil((LAUNCH*PER*(1-k)-b*USEFUL)/HALF))]};
+  const a=q(0),b=q(s.k/100);
+  $('outk').textContent=s.k+' %';
+  $('ai').innerHTML=dl(['своих в обычный день','в штате','от подрядчика на вебинар'].map((t,i)=>[(a[i]!==b[i]?`<s>${a[i]}</s>`:'')+b[i],t]));
+}
+function draw(){
+  const m=M[s.m],p=M[s.m-1],d=F[s.fun];
+  seg('period',M.map((x,i)=>[i,x.k]),s.m,v=>s.m=+v);
+  seg('funnel',Object.keys(F).map(k=>[k,F[k].n]),s.fun,v=>s.fun=v);
+  seg('flow',[['day','Обычный день'],['live','Живой вебинар']],s.flow,v=>{s.flow=v;[s.n,s.c]=v==='live'?[10,13]:[7,0]});
+  $('nums').innerHTML=dl([[m.warm,'тёплых заявок в день'+(p?`, +${f((m.warm/p.warm-1)*100)} % за месяц`:'')],[m.hot,'горячих заявок в день'+(p?`, +${f((m.hot/p.hot-1)*100)} % за месяц`:'')],[f(m.warm/m.hot,1),'тёплых на одну горячую'],['≈ '+f(m.warm*.07+m.hot*.43),'покупок в день']]);
+  $('charts').innerHTML=[['warm','Тёплые в день','--blue','--pale'],['hot','Горячие в день','--peach','--peachpale']].map(([k,t,c,l])=>`<div><h3>${t}</h3><div class="cols">${M.map((x,i)=>`<div class="${i===s.m?'on':''}"><b>${x[k]}</b><i style="height:${x[k]/M[2][k]*112}px;background:var(${i===s.m?c:l})"></i>${x.k}</div>`).join('')}</div></div>`).join('');
+  $('funT').textContent=d.t;
+  $('fun').innerHTML=d.v.map((v,i)=>`<div class="row"><span>${STEPS[i]}</span><div><i style="width:${v}%;background:var(${d.c})"></i></div><b>${v}</b></div>`).join('');
+  const L=[1,2,3].map(i=>d.v[i-1]-d.v[i]),x=L.indexOf(Math.max(...L));
+  $('loss').innerHTML=`Больше всего теряем здесь: <b>${L[x]} из 100</b> ${LOSS[x]}.`;
+  calc();ai();
+}
+$('n').oninput=e=>{s.n=+e.target.value;calc()};
+$('c').oninput=e=>{s.c=+e.target.value;calc()};
+$('k').oninput=e=>{s.k=+e.target.value;ai()};
+$('show').onclick=()=>{$('plan').scrollIntoView();$('plan').focus({preventScroll:true})};
+draw();
+}
+</script>
+</body>
+</html>
