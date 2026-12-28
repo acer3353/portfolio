@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Продажи команды: пример Telegram-приложения</title>
+<meta name="description" content="Пример приложения для отдела розничных продаж: кабинет продавца, расчёт заработка, отчёт руководителя. Данные вымышленные.">
+<style>
+:root{color-scheme:light;--bg:#eef2f0;--card:#fff;--ink:#17211d;--soft:#5a6962;--line:#dbe3df;--acc:#0b7a4b;--on:#fff;--tint:#e0f0e7;--bar:#a9cfbb;--bad:#b3362b;--shade:rgba(15,25,20,.45)}
+:root[data-t=dark]{color-scheme:dark;--bg:#101513;--card:#1a211e;--ink:#e9f0ec;--soft:#9dada5;--line:#2c3732;--acc:#52c890;--on:#08210f;--tint:#1d3529;--bar:#376650;--bad:#f28b7f;--shade:rgba(0,0,0,.6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:16px 16px calc(112px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul{margin:0;padding:0}h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}h2{font-size:19px;line-height:1.3;margin:28px 0 10px}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.soft{color:var(--soft);font-size:14px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}.bad{color:var(--bad)}
+.card{background:var(--card);border-radius:14px;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.top b{display:block}
+.link{color:var(--acc);font-weight:600;min-height:44px;flex:none}
+.btn{display:block;width:100%;min-height:52px;border-radius:12px;background:var(--acc);color:var(--on);font-weight:700;text-align:center;padding:12px 16px}
+.btn.alt{background:var(--tint);color:var(--ink)}.btn:disabled{opacity:.5}
+.big{font-size:42px;line-height:1.1;font-weight:750;letter-spacing:-.03em;margin:4px 0 14px}
+.lines{list-style:none}.lines li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--line)}
+.lines .sum{font-weight:700}
+.track{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:10px 0 8px}.track i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.seg{display:flex;gap:4px;background:var(--line);border-radius:11px;padding:3px;margin-bottom:16px}.seg button{flex:1;min-height:42px;border-radius:9px;text-align:center;font-size:15px;line-height:1.15}.seg [aria-pressed=true]{background:var(--card);font-weight:700}
+.list{list-style:none;background:var(--card);border-radius:14px;overflow:hidden}.list li+li{border-top:1px solid var(--line)}
+.row{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;min-height:60px}.row>span:first-child{flex:1}.row b,.row .soft{display:block}.row .r{text-align:right}
+.row.me{background:var(--tint)}.row .pl+span{flex:1}.row .pl{flex:0 0 26px!important;font-weight:700;font-size:18px}.mini{height:5px;margin:7px 0 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}.stats b{display:block;font-size:21px}
+.chart{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line);margin-top:10px}.chart button{flex:1;height:100%;display:flex;align-items:flex-end}.chart i{display:block;width:100%;background:var(--bar);border-radius:4px 4px 0 0}.chart button[aria-pressed=true] i,.chart button:hover i{background:var(--acc)}
+.axis{display:flex;justify-content:space-between;margin-top:5px}
+.cat{margin-top:12px}.cat div:first-child{display:flex;justify-content:space-between;gap:12px}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:0 8px max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px))}nav div{display:flex;max-width:560px;margin:auto}nav button{flex:1;min-height:58px;text-align:center;font-size:14px;color:var(--soft);border-top:3px solid transparent}nav [aria-current]{color:var(--acc);font-weight:700;border-color:var(--acc)}
+dialog{border:0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;border-radius:18px 18px 0 0;overflow:auto}dialog::backdrop{background:var(--shade)}
+dialog h2{margin:0}label{display:block;margin-top:14px;font-size:14px;color:var(--soft)}
+input,select{display:block;width:100%;min-height:50px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:0 14px;margin-top:5px;font-size:17px;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gain{background:var(--tint);border-radius:14px;padding:14px 16px;margin:18px 0}.gain b{font-size:26px;display:block}
+details{padding:0 16px}details+details{border-top:1px solid var(--line)}summary{padding:15px 0;font-weight:600;cursor:pointer}details p,details li{margin-bottom:10px}details ul{padding-left:20px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:528px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:13px 16px;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="nav"></div>
+<dialog id="sheet" aria-labelledby="sh"></dialog>
+<div id="toast" role="status"></div>
+<script>
+// ---------- Справочники (данные вымышленные) ----------
+const EMP=[['e1','Марина Орлова','Центр'],['e2','Тимур Садыков','Центр'],['e3','Анна Белова','Парк'],['e4','Игорь Лапин','Парк'],['e5','Дина Мирзоева','Центр']].map(([id,name,shop])=>({id,name,shop}));
+const CAT={tech:'Техника',acc:'Аксессуары',srv:'Услуги'};
+const PROD=[['p1','Смартфон 128 ГБ',24900,'tech'],['p2','Смартфон 256 ГБ',38900,'tech'],['p3','Планшет 11 дюймов',31500,'tech'],['p4','Умные часы',12900,'tech'],['p5','Наушники',5900,'acc'],['p6','Чехол',1490,'acc'],['p7','Зарядка 65 Вт',2990,'acc'],['p8','Защитное стекло',990,'acc'],['p9','Настройка телефона',1500,'srv'],['p10','Гарантия на 2 года',4500,'srv']].map(([id,name,price,cat])=>({id,name,price,cat}));
+const DAYS=30,KEY='sales-demo-v1',P=id=>PROD.find(p=>p.id===id),E=id=>EMP.find(e=>e.id===id);
+const RULES={shift:1500,tech:3,acc:10,srv:15,maxDisc:10,b100:5000,b120:10000};
+
+// ---------- Даты ----------
+const dk=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const add=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return dk(d)};
+const today=()=>dk(new Date());
+const dm=k=>new Date(k+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace('.','');
+const rub=n=>Math.round(n).toLocaleString('ru-RU')+'\u00a0₽';
+const pc=n=>Math.floor(n+1e-9)+'%';
+const plural=(n,a,b,c)=>n+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c);
+
+// ---------- Бизнес-логика ----------
+const net=s=>Math.round(s.price*s.q*(100-s.disc)/100);
+const fee=(s,r)=>Math.round(net(s)*r[P(s.p).cat]/100);
+// Заработок = ставка за смены + процент по категориям + бонус за план.
+// Возвраты не дают процента и не входят в выручку. Бонус считается только за весь период.
+function calc(sales,emp,from,to,rules,plan,full){
+  const mine=sales.filter(s=>s.e===emp&&s.day>=from&&s.day<=to),ok=mine.filter(s=>!s.ret);
+  const shifts=new Set(mine.map(s=>s.day)).size,rev=ok.reduce((a,s)=>a+net(s),0),cats={};
+  for(const c in CAT){const x=ok.filter(s=>P(s.p).cat===c);cats[c]={rev:x.reduce((a,s)=>a+net(s),0),fee:x.reduce((a,s)=>a+fee(s,rules),0)}}
+  const pct=plan?rev/plan*100:0,bonus=full&&plan?(pct>=120?rules.b120:pct>=100?rules.b100:0):0;
+  const base=shifts*rules.shift,fees=Object.values(cats).reduce((a,c)=>a+c.fee,0);
+  return{rev,shifts,base,cats,fees,bonus,pct,n:ok.length,ret:mine.length-ok.length,avg:ok.length?rev/ok.length:0,total:base+fees+bonus};
+}
+
+// ---------- Хранение на устройстве ----------
+function seed(){
+  let r=20261;const rnd=()=>(r=(r*16807)%2147483647)/2147483647,start=add(today(),-24),sales=[],now=Date.now();let id=1;
+  for(let i=0;i<25;i++)EMP.forEach((e,j)=>{
+    const day=add(start,i);if(i<24&&(i+j)%4>1)return;
+    const n=i==24?2:2+Math.floor(rnd()*3);
+    for(let k=0;k<n;k++){const p=PROD[Math.floor(rnd()*PROD.length)];
+      let t=new Date(day+'T10:00').getTime()+(k*150+Math.floor(rnd()*120))*6e4;
+      if(i==24)t=Math.max(new Date(day+'T00:00').getTime(),now-(n-k)*23*6e4-j*4*6e4);
+      sales.push({id:id++,e:e.id,day,t,p:p.id,price:p.price,q:p.cat=='tech'?1:1+Math.floor(rnd()*2),disc:rnd()<.2?5:0,ret:i<24&&rnd()<.04})}
+  });
+  const plans={},k=[.97,1.22,.86,1.05,.72];
+  EMP.forEach((e,j)=>plans[e.id]=Math.round(calc(sales,e.id,start,today(),RULES,0).rev/k[j]/5000)*5000);
+  return{start,sales,rules:{...RULES},plans,next:id};
+}
+let mem=null;
+const save=()=>{mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  s=s||mem;return s&&s.sales&&today()>=s.start&&today()<add(s.start,DAYS)?s:null}
+let S=load()||seed();save();
+let U={who:null,tab:'home',per:'full',metric:'pct',day:null};
+const boss=()=>U.who==='boss',end=()=>add(S.start,DAYS-1);
+const range=()=>U.per=='day'?[today(),today()]:U.per=='week'?[add(today(),-6)<S.start?S.start:add(today(),-6),today()]:[S.start,end()];
+const C=(e,sales=S.sales)=>calc(sales,e,...range(),S.rules,S.plans[e],U.per=='full');
+const F=(e,sales=S.sales)=>calc(sales,e,S.start,end(),S.rules,S.plans[e],true);
+
+// ---------- Экраны ----------
+const $=s=>document.querySelector(s);
+const seg=(name,cur,opts)=>`<div class="seg">${opts.map(([v,t])=>`<button data-a="${name}" data-v="${v}" aria-pressed="${v==cur}">${t}</button>`).join('')}</div>`;
+const periods=()=>seg('per',U.per,[['day','Сегодня'],['week','7 дней'],['full','Весь период']]);
+const track=(p,c='')=>`<div class="track ${c}"><i style="width:${Math.min(100,p)}%"></i></div>`;
+const earnLines=c=>`<ul class="lines"><li><span>Ставка: ${plural(c.shifts,'смена','смены','смен')} × ${rub(S.rules.shift)}</span><span class="num">${rub(c.base)}</span></li>${Object.entries(c.cats).map(([k,v])=>`<li><span>${CAT[k]}: ${S.rules[k]}% от ${rub(v.rev)}</span><span class="num">${rub(v.fee)}</span></li>`).join('')}${U.per=='full'?`<li><span>Бонус за план</span><span class="num">${rub(c.bonus)}</span></li>`:''}<li class="sum"><span>Итого</span><span class="num">${rub(c.total)}</span></li></ul>${U.per!='full'?'<p class="soft">Бонус за план считается только за весь период.</p>':''}`;
+const saleRow=s=>`<li><button class="row" data-a="sale" data-v="${s.id}"><span><b>${P(s.p).name}${s.q>1?' × '+s.q:''}</b><span class="soft">${s.day==today()?'сегодня':dm(s.day)}, ${new Date(s.t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}${s.disc?`, скидка ${s.disc}%`:''}</span></span><span class="r num"><b>${rub(net(s))}</b><span class="soft ${s.ret?'bad':''}">${s.ret?'возврат':'+'+rub(fee(s,S.rules))}</span></span></button></li>`;
+const salesOf=(e,n)=>{const[a,b]=range(),l=S.sales.filter(s=>s.e==e&&s.day>=a&&s.day<=b).sort((x,y)=>y.t-x.t||y.id-x.id);
+  return l.length?`<ul class="list">${l.slice(0,n).map(saleRow).join('')}</ul>${l.length>n?`<p class="soft" style="margin-top:8px">Показаны последние ${n} из ${l.length}</p>`:''}`:'<p class="card soft">За это время продаж нет.</p>'};
+function planBlock(e){const f=F(e),left=S.plans[e]-f.rev,d=Math.round((new Date(end()+'T12:00')-new Date(today()+'T12:00'))/864e5)+1;
+  return`<div class="card"><div style="display:flex;justify-content:space-between;gap:12px"><b>${pc(f.pct)} плана</b><span class="num">${rub(f.rev)} из ${rub(S.plans[e])}</span></div>${track(f.pct)}<p class="soft">${left>0?`До бонуса ${rub(S.rules.b100)} осталось продать на ${rub(left)}. Дней до конца периода: ${d}.`:f.pct<120?`План выполнен. При 120% бонус будет ${rub(S.rules.b120)}.`:'План перевыполнен, бонус максимальный.'}</p></div>`}
+
+const V={
+home(){const c=C(U.who);return periods()+`<div class="card"><span class="soft">Мой заработок</span><div class="big num">${rub(c.total)}</div>${earnLines(c)}</div>
+<button class="btn" data-a="new" style="margin-top:14px">Внести продажу</button><h2>План до ${dm(end())}</h2>${planBlock(U.who)}<h2>Мои продажи</h2>${salesOf(U.who,8)}`},
+report(){const all=EMP.map(e=>({e,c:C(e.id)})),rev=all.reduce((a,x)=>a+x.c.rev,0),pay=all.reduce((a,x)=>a+x.c.total,0),n=all.reduce((a,x)=>a+x.c.n,0),ret=all.reduce((a,x)=>a+x.c.ret,0);
+  const[a,b]=range(),days=[];for(let d=a;d<=b&&d<=today();d=add(d,1))days.push({d,v:S.sales.filter(s=>s.day==d&&!s.ret).reduce((x,s)=>x+net(s),0)});
+  const max=Math.max(1,...days.map(x=>x.v)),cur=days.find(x=>x.d==U.day)||days[days.length-1];
+  const cats=Object.keys(CAT).map(k=>[CAT[k],all.reduce((x,y)=>x+y.c.cats[k].rev,0)]);
+  return periods()+`<div class="card"><span class="soft">Выручка команды</span><div class="big num">${rub(rev)}</div><div class="stats"><div><span class="soft">Начислено команде</span><b class="num">${rub(pay)}</b></div><div><span class="soft">Доля от выручки</span><b class="num">${rev?(pay/rev*100).toFixed(1).replace('.',','):0}%</b></div><div><span class="soft">Продаж</span><b class="num">${n}</b><span class="soft">возвратов: ${ret}</span></div><div><span class="soft">Средняя продажа</span><b class="num">${rub(n?rev/n:0)}</b></div></div></div>
+${days.length>1?`<h2>Выручка по дням</h2><div class="card"><b class="num">${dm(cur.d)}: ${rub(cur.v)}</b><div class="chart">${days.map(x=>`<button data-a="day" data-v="${x.d}" title="${dm(x.d)}: ${rub(x.v)}" aria-label="${dm(x.d)}: ${rub(x.v)}" aria-pressed="${x.d==cur.d}"><i style="height:${x.v/max*100}%"></i></button>`).join('')}</div><div class="axis soft"><span>${dm(days[0].d)}</span><span>${dm(days[days.length-1].d)}</span></div></div>`:''}
+<h2>Сотрудники</h2><ul class="list">${all.sort((x,y)=>y.c.rev-x.c.rev).map(({e,c})=>`<li><button class="row" data-a="emp" data-v="${e.id}"><span><b>${e.name}</b><span class="soft">${e.shop}, ${plural(c.n,'продажа','продажи','продаж')}${U.per=='full'?`, ${pc(c.pct)} плана`:''}</span></span><span class="r num"><b>${rub(c.rev)}</b><span class="soft">заработок ${rub(c.total)}</span></span></button></li>`).join('')}</ul>
+<button class="btn alt" data-a="copy" style="margin-top:12px">Скопировать отчёт для Excel</button>
+<h2>Что продаётся</h2><div class="card">${cats.map(([t,v])=>`<div class="cat"><div><span>${t}</span><span class="num">${rub(v)}</span></div>${track(rev?v/rev*100:0,'mini')}</div>`).join('')}</div>`},
+rating(){const M={pct:['План',c=>c.pct,c=>pc(c.pct)],rev:['Выручка',c=>c.rev,c=>rub(c.rev)],avg:['Средняя продажа',c=>c.avg,c=>rub(c.avg)]},m=M[U.metric];
+  const l=EMP.map(e=>({e,c:F(e.id)})).sort((a,b)=>m[1](b.c)-m[1](a.c)),top=m[1](l[0].c)||1;
+  return`<h1 style="margin-bottom:16px">Рейтинг</h1>`+seg('metric',U.metric,Object.entries(M).map(([k,v])=>[k,v[0]]))+`<ul class="list">${l.map(({e,c},i)=>`<li class="row ${e.id==U.who?'me':''}"><span class="pl num">${i+1}</span><span><b>${e.name}${e.id==U.who?' (вы)':''}</b><span class="soft">${e.shop}</span>${track(m[1](c)/top*100,'mini')}</span><b class="num">${m[2](c)}</b></li>`).join('')}</ul><p class="soft" style="margin-top:10px">За период ${dm(S.start)} – ${dm(end())}. Заработок коллег продавцы не видят.</p>`},
+rules(){const r=S.rules,f=(k,t,max)=>`<label>${t}<input name="${k}" type="number" inputmode="decimal" min="0" max="${max}" step="any" required value="${r[k]}"></label>`;
+  return`<h1>Правила расчёта</h1><p class="soft" style="margin-top:8px">После сохранения заработок пересчитается у всех за весь текущий период.</p><form id="rf"><h2>Ставка и проценты</h2>${f('shift','Ставка за смену, ₽',100000)}<div class="two">${f('tech','Техника, %',100)}${f('acc','Аксессуары, %',100)}${f('srv','Услуги, %',100)}${f('maxDisc','Скидка не больше, %',100)}</div><h2>Бонус за план</h2><div class="two">${f('b100','При 100%, ₽',1e6)}${f('b120','При 120%, ₽',1e6)}</div><h2>План продаж, ₽</h2>${EMP.map(e=>`<label>${e.name}<input name="${e.id}" type="number" inputmode="numeric" min="1" max="1000000000" required value="${S.plans[e.id]}"></label>`).join('')}<button class="btn" style="margin-top:20px">Сохранить и пересчитать</button></form>`},
+kb(){const r=S.rules,A=[
+ ['Как считается заработок',`<ul><li>Смена: ${rub(r.shift)}. Засчитывается за день, в который внесена хотя бы одна продажа.</li><li>Техника ${r.tech}%, аксессуары ${r.acc}%, услуги ${r.srv}% от суммы после скидки.</li><li>Бонус: ${rub(r.b100)} при выполнении плана, ${rub(r.b120)} при 120%. Бонусы не складываются.</li></ul>`],
+ ['Как оформить возврат','<p>Откройте продажу и нажмите «Оформить возврат». Продавец может вернуть только сегодняшнюю продажу, более раннюю возвращает руководитель.</p><p>Процент с возврата снимается, выручка и план пересчитываются сразу.</p>'],
+ ['Какую скидку можно дать',`<p>До ${r.maxDisc}%. Процент продавца считается от суммы уже со скидкой, поэтому большая скидка уменьшает и заработок.</p>`],
+ ['Что предложить к смартфону','<p>Защитное стекло, чехол и настройку телефона. Сначала спросите, что у клиента уже есть.</p>'],
+ ['Клиент недоволен покупкой','<p>Выслушайте, проверьте товар вместе с клиентом и назовите варианты: настройка, замена или возврат. Если решить на месте не получается, позовите руководителя.</p>']];
+ return`<h1 style="margin-bottom:16px">База знаний</h1><input id="q" type="search" placeholder="Найти, например: скидка" aria-label="Поиск по базе знаний"><div class="card" style="padding:0;margin-top:14px" id="kb">${A.map(([t,b])=>`<details><summary>${t}</summary>${b}</details>`).join('')}<p class="soft" id="none" hidden style="padding:16px">Ничего не нашлось. Попробуйте другое слово.</p></div>`}
+};
+function login(){return`<h1 style="margin-top:20px">Продажи и заработок команды</h1><p style="margin:12px 0 0">Пример приложения для отдела розничных продаж. Люди, товары и суммы вымышленные.</p>
+<h2>Войти как руководитель</h2><button class="btn" data-a="login" data-v="boss">Отчёт по всей команде</button>
+<h2>Войти как продавец</h2><ul class="list">${EMP.map(e=>`<li><button class="row" data-a="login" data-v="${e.id}"><span><b>${e.name}</b><span class="soft">Магазин «${e.shop}»</span></span><span class="soft num">${pc(F(e.id).pct)} плана</span></button></li>`).join('')}</ul>
+<p class="soft" style="margin-top:18px">Продажи сохраняются только на вашем устройстве. В рабочей версии сотрудник входит через свой Telegram, а данные лежат в общей базе.</p><button class="link" data-a="reset">Вернуть исходные данные</button>`}
+function render(top){
+  if(!U.who){$('#app').innerHTML=login();$('#nav').innerHTML=''}
+  else{const tabs=boss()?[['report','Отчёт'],['rating','Рейтинг'],['rules','Правила'],['kb','База знаний']]:[['home','Кабинет'],['rating','Рейтинг'],['kb','База знаний']];
+    $('#app').innerHTML=`<div class="top"><span><b>${boss()?'Руководитель':E(U.who).name}</b><span class="soft">${boss()?'Магазины «Центр» и «Парк»':'Продавец, магазин «'+E(U.who).shop+'»'}</span></span><button class="link" data-a="out">Сменить роль</button></div>`+V[U.tab]();
+    $('#nav').innerHTML=`<nav aria-label="Разделы"><div>${tabs.map(([k,t])=>`<button data-a="tab" data-v="${k}" ${k==U.tab?'aria-current="page"':''}>${t}</button>`).join('')}</div></nav>`}
+  if(top)scrollTo(0,0);
+}
+
+// ---------- Окна ----------
+const D=$('#sheet');let tg=null;
+function sheet(h){D.innerHTML=h;if(!D.open)D.showModal();D.scrollTop=0;tg?.BackButton?.show()}
+D.addEventListener('close',()=>tg?.BackButton?.hide());
+D.addEventListener('click',e=>{if(e.target==D){const r=D.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)D.close()}});
+const head=t=>`<div class="top"><h2 id="sh">${t}</h2><button class="link" data-a="close">Закрыть</button></div>`;
+function newSale(){sheet(head('Новая продажа')+`<form id="sf"><label style="margin-top:0">Товар или услуга<select name="p">${Object.entries(CAT).map(([c,t])=>`<optgroup label="${t}">${PROD.filter(p=>p.cat==c).map(p=>`<option value="${p.id}">${p.name}, ${rub(p.price)}</option>`).join('')}</optgroup>`).join('')}</select></label><div class="two"><label>Количество<input name="q" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" required></label><label>Скидка, до ${S.rules.maxDisc}%<input name="disc" type="number" inputmode="decimal" min="0" max="${S.rules.maxDisc}" step="any" value="0" required></label></div><div class="gain" id="gain" aria-live="polite"></div><button class="btn">Сохранить продажу</button></form>`);preview()}
+function draft(){const f=$('#sf');if(!f.checkValidity())return null;const p=P(f.p.value);return{id:S.next,e:U.who,day:today(),t:Date.now(),p:p.id,price:p.price,q:+f.q.value,disc:+f.disc.value,ret:false}}
+function preview(){const s=draft(),g=$('#gain');if(!s){g.innerHTML=`<span>Проверьте количество и скидку: не больше ${S.rules.maxDisc}%.</span>`;return}
+  const a=F(U.who),b=F(U.who,[...S.sales,s]),x=[`${S.rules[P(s.p).cat]}% от ${rub(net(s))}: ${rub(fee(s,S.rules))}`];
+  if(b.base>a.base)x.push('ставка за смену: '+rub(b.base-a.base));if(b.bonus>a.bonus)x.push('бонус за план: '+rub(b.bonus-a.bonus));
+  g.innerHTML=`<span class="soft">Вы заработаете</span><b class="num">+${rub(b.total-a.total)}</b>${x.map(t=>`<div class="soft">${t}</div>`).join('')}`}
+function saleSheet(id){const s=S.sales.find(s=>s.id==id),can=boss()||s.day==today();
+  sheet(head(P(s.p).name)+`<div class="card"><ul class="lines"><li><span>Продавец</span><span>${E(s.e).name}</span></li><li><span>Цена × количество</span><span class="num">${rub(s.price)} × ${s.q}</span></li><li><span>Скидка</span><span>${s.disc}%</span></li><li><span>Сумма</span><b class="num">${rub(net(s))}</b></li><li><span>Продавцу, ${S.rules[P(s.p).cat]}%</span><b class="num">${s.ret?'0 ₽, возврат':rub(fee(s,S.rules))}</b></li></ul></div>${can?`<button class="btn alt" style="margin-top:14px" data-a="ret" data-v="${s.id}">${s.ret?'Отменить возврат':'Оформить возврат'}</button>`:'<p class="soft" style="margin-top:12px">Возврат по прошлым дням оформляет руководитель.</p>'}`)}
+function empSheet(id){const c=C(id);sheet(head(E(id).name)+`<div class="card"><span class="soft">Заработок: ${{day:'сегодня',week:'7 дней',full:'весь период'}[U.per]}</span><div class="big num">${rub(c.total)}</div>${earnLines(c)}</div><h2 style="margin:22px 0 10px">План до ${dm(end())}</h2>${planBlock(id)}<h2 style="margin:22px 0 10px">Продажи</h2>${salesOf(id,20)}`)}
+let tt;function toast(t){$('#toast').textContent=t;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),3500)}
+const buzz=()=>{try{tg?.HapticFeedback?.notificationOccurred('success')}catch(e){}};
+async function copy(){const rows=[['Сотрудник','Магазин','Выручка','Продаж','Возвратов','Смен','Ставка','Процент','Бонус','Заработок'],...EMP.map(e=>{const c=C(e.id);return[e.name,e.shop,c.rev,c.n,c.ret,c.shifts,c.base,c.fees,c.bonus,c.total]})],t=rows.map(r=>r.join('\t')).join('\n');
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}
+  toast(ok?'Отчёт скопирован. Вставьте его в Excel или Google Таблицу.':'Не удалось скопировать: телефон запретил доступ к буферу.')}
+
+// ---------- События ----------
+const fresh=()=>{const s=load();if(s)S=s;else{S=seed();save()}};
+const act={
+login(v){fresh();U={...U,who:v,tab:v=='boss'?'report':'home',per:'full',day:null};render(1)},out(){U.who=null;render(1)},tab(v){U.tab=v;render(1)},
+per(v){U.per=v;render()},metric(v){U.metric=v;render()},day(v){U.day=v;render()},new:newSale,sale:saleSheet,emp:empSheet,close(){D.close()},copy,
+ret(v){const s=S.sales.find(s=>s.id==v);s.ret=!s.ret;save();D.close();render();toast(s.ret?'Возврат оформлен, заработок пересчитан':'Возврат отменён')},
+reset(){S=seed();save();render();toast('Исходные данные возвращены')}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.v)});
+document.addEventListener('input',e=>{if(e.target.closest('#sf'))preview();
+  if(e.target.id=='q'){const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('#kb details').forEach(d=>{const y=d.textContent.toLowerCase().includes(q);d.hidden=!y;n+=y});$('#none').hidden=n>0}});
+document.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id=='sf'){const s=draft();if(!s)return;const a=F(U.who).total;S.sales.push(s);S.next++;save();D.close();render();buzz();toast('Продажа сохранена: +'+rub(F(U.who).total-a)+' к заработку')}
+  if(e.target.id=='rf'){const d=new FormData(e.target);for(const k in S.rules)S.rules[k]=+d.get(k);EMP.forEach(x=>S.plans[x.id]=+d.get(x.id));save();render(1);buzz();toast('Правила сохранены, заработок пересчитан')}});
+
+// ---------- Telegram: подключается в фоне, по обычной ссылке всё работает и без него ----------
+const mq=matchMedia('(prefers-color-scheme:dark)');
+function theme(){const inTg=tg&&tg.platform&&tg.platform!='unknown';document.documentElement.dataset.t=(inTg?tg.colorScheme=='dark':mq.matches)?'dark':'light';
+  if(inTg)try{const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();tg.setHeaderColor(c);tg.setBackgroundColor(c)}catch(e){}}
+mq.addEventListener('change',theme);theme();render();
+const sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';sc.async=true;
+sc.onload=()=>{tg=window.Telegram?.WebApp;if(!tg)return;try{tg.ready();tg.expand();tg.onEvent('themeChanged',theme);tg.BackButton.onClick(()=>D.close());if(D.open)tg.BackButton.show()}catch(e){}theme()};
+document.head.append(sc);
+</script>
+</body>
+</html>
